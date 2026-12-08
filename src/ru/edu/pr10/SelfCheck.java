@@ -205,9 +205,9 @@ public class SelfCheck {
     // ---------- Режим 3: путь к CSV с клавиатуры (System.in) ----------
 
     private static void runInteractive() {
-        // В окне консоли — её кодировка, при перенаправленном вводе — UTF-8
+        // В окне консоли — её кодировка, без консоли — UTF-8
         Console console = System.console();
-        Charset cs = console != null && console.isTerminal() ? console.charset() : StandardCharsets.UTF_8;
+        Charset cs = console != null ? console.charset() : StandardCharsets.UTF_8;
         Scanner scanner = new Scanner(System.in, cs);
         System.out.println();
         System.out.println("Интерактивный режим: тот же BookingService и тот же разбор, что в data-driven. now = " + NOW);

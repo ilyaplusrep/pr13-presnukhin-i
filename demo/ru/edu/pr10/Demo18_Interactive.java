@@ -14,7 +14,7 @@ import java.util.Scanner;
 public class Demo18_Interactive {
     public static void main(String[] args) {
         Console console = System.console();
-        Charset cs = console != null && console.isTerminal() ? console.charset() : StandardCharsets.UTF_8;
+        Charset cs = console != null ? console.charset() : StandardCharsets.UTF_8;
         Scanner scanner = new Scanner(System.in, cs);
         LocalDateTime now = LocalDateTime.parse("2026-10-01T09:00");
 
