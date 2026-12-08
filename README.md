@@ -25,7 +25,6 @@ src/ru/edu/pr10/
   BookingService.java     book, isAvailable, overlaps (TODO 1–3) + вариант 16
   BookingCsvLoader.java   разбор CSV для data-driven и интерактивного режима
   SelfCheck.java          unit-проверки, data-driven по sample.csv, интерактивный ввод пути
-demo/ru/edu/pr10/         Demo01…Demo20 — по файлу на каждый пункт таблицы защиты (раздел 8.1)
 data/sample.csv           room;start;end;expected
 diagrams/                 activity.dot/.png, class.dot/.png
 ```
@@ -36,7 +35,6 @@ Windows:
 ```
 run_selfcheck.bat       проверки
 run_interactive.bat     проверки, затем ввод пути к CSV с клавиатуры
-run_demo.bat 7          демонстрация пункта 7 защиты (1..20)
 ```
 
 Вручную:
@@ -45,27 +43,6 @@ mkdir -p out
 javac -encoding UTF-8 -d out $(find src -name "*.java")
 java -cp out ru.edu.pr10.SelfCheck                 # проверки
 java -cp out ru.edu.pr10.SelfCheck --interactive   # + путь к CSV с System.in (можно -i)
-./run_demo.sh 7                                    # демонстрация пункта 7
 ```
 
 `expected` в sample.csv: `OK` — бронь создана; `FAIL:R1` … `FAIL:R5` — отказ по правилу; `FAIL:FORMAT` — строку нельзя разобрать (не 3 поля, дата не в ISO-8601). Строки с `#` — комментарии. Для правила R5 используется момент now = 2026-10-01T09:00.
-
-## Демонстрации к защите
-
-Каждый файл в `demo/` — самостоятельная программа на один пункт таблицы 8.1. Она печатает значения и строку `ИТОГ: OK`. Файлы не зависят друг от друга, любые из них можно удалить.
-
-| № | Файл | Что показывает |
-|---|---|---|
-| 1 | Demo01_CreateBooking | record, accessor-методы, duration() = 60 мин |
-| 2–4 | Demo02…04_Overlaps* | overlaps: раздельные → false, частичное → true, касание → false (R4) |
-| 5–7 | Demo05…07_Available* | isAvailable: пустая → true, занята → false, репозиторий не меняется |
-| 8 | Demo08_BookValid | book: бронь создана, репозиторий +1 |
-| 9–12 | Demo09…12_Book* | отказы R1, R2, R5, R3 с текстом сообщения |
-| 13 | Demo13_Midnight | 16:00–00:00 → 480 минут |
-| 14 | Demo14_DurationR2 | Duration и границы 15/480, почему compareTo, а не toMinutes |
-| 15 | Demo15_Immutability | plusMinutes возвращает новый объект |
-| 16 | Demo16_ChangeMinDuration | минимум 30 минут: что станет FAIL в sample.csv |
-| 17 | Demo17_DataDriven | разбор sample.csv, сверка с expected |
-| 18 | Demo18_Interactive | ввод пути через Scanner(System.in) |
-| 19 | Demo19_SelfCheck | запуск SelfCheck |
-| 20 | Demo20_Variant16 | буфер 15 минут и addBookingsByRoom |
