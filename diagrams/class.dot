@@ -1,0 +1,18 @@
+digraph C {
+graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.6, fontname="Times New Roman,"];
+node [shape=record, style="filled", fontname="Times New Roman,", fontsize=10, color="#2F5597", fillcolor="#F7FBFF"];
+edge [fontname="Times New Roman,", fontsize=9, color="#555555"];
+sc [label="{SelfCheck|- DATA_FILE String\l- NOW LocalDateTime\l|+ main(String[]) void\l- runUnitChecks() void\l~ runDataChecks(Path) void\l- runInteractive() void\l}"];
+l [label="{BookingCsvLoader|\l|+ process(Path, BookingService, LocalDateTime) List\<LineResult\>\l- stripComment(String) String\l}"];
+lr [label="{«record» LineResult|+ lineNumber int\l+ raw String\l+ expected String\l+ booking Booking\l+ error String\l|+ created() boolean\l+ actual() String\l}"];
+s [label="{BookingService|~ MIN_DURATION Duration = 15 мин\l~ MAX_DURATION Duration = 8 ч\l~ BUFFER Duration = 15 мин (вариант 16, А)\l- repo BookingRepository\l- minDuration, maxDuration, buffer Duration\l|+ book(String, String, LocalDateTime, LocalDateTime, LocalDateTime) Booking\l+ isAvailable(String, LocalDateTime, LocalDateTime) boolean\l~ overlaps(Booking, LocalDateTime, LocalDateTime) boolean\l+ addBookingsByRoom() Map\<String, Integer\> (вариант 16, Б)\l- validateInterval(LocalDateTime, LocalDateTime, LocalDateTime) void\l- findConflict(String, LocalDateTime, LocalDateTime) Booking\l- findWithinBuffer(String, LocalDateTime, LocalDateTime) Booking\l- describe(Duration) String\l}"];
+r [label="{BookingRepository|- data List\<Booking\>\l|+ save(Booking) void\l+ findByRoom(String) List\<Booking\>\l+ findAll() List\<Booking\>\l}"];
+b [label="{«record» Booking|+ id String\l+ roomId String\l+ start LocalDateTime\l+ end LocalDateTime\l|+ duration() Duration\l}"];
+sc -> s [label="создаёт, вызывает", style=dashed, arrowhead=open];
+sc -> l [label="data-driven и\nинтерактивный режим", style=dashed, arrowhead=open];
+l -> s [label="book()", style=dashed, arrowhead=open];
+l -> lr [label="создаёт", style=dashed, arrowhead=open];
+lr -> b [label="0..1", arrowhead=none];
+s -> r [label="1", arrowtail=odiamond, dir=both];
+r -> b [label="0..*", arrowtail=odiamond, dir=both];
+}

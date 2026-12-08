@@ -1,0 +1,54 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.4, fontname="Times New Roman,", fontsize=12];
+node [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=11, color="#2F5597", fillcolor="#EAF2F8", margin="0.12,0.08"];
+edge [fontname="Times New Roman,", fontsize=9, color="#555555"];
+
+subgraph cluster_book {
+label="BookingService.book(id, room, start, end, now)"; color="#2F5597"; style="rounded";
+start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+end [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+n1 [label="Получить комнату и интервал\n(room, start, end, now)", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+n2 [label="A1: Проверить границы времени (validateInterval):\nR1 end.isAfter(start); R2 15 мин ≤ Duration ≤ 8 ч;\nR5 start не раньше now"];
+d2 [label="Границы\nкорректны?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+e2 [label="Отказ: IllegalArgumentException\n«R1: …» / «R2: …» / «R5: …»", fillcolor="#FDE9E7", color="#C00000"];
+n3 [label="Найти существующие бронирования комнаты\n(repo.findByRoom(room))"];
+n4 [label="Проверить пересечение со следующим\nбронированием: overlaps(b, start, end)\nstart < b.end && b.start < end (R3, касание — R4)"];
+n5 [label="Есть конфликт?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+n5b [label="Есть ещё\nбронирования?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+n7 [label="Вернуть конфликт с id бронирования:\n«R3: room is not available (conflict with <id>)»", fillcolor="#FDE9E7", color="#C00000"];
+nb [label="Вариант 16, часть А: проверить буфер 15 минут —\noverlaps(b, start − 15 мин, end + 15 мин) для каждого b"];
+db [label="Зазор меньше\n15 минут?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+eb [label="Отказ: «R3: room is not available\n(buffer 15 minutes to <id>)»", fillcolor="#FDE9E7", color="#C00000"];
+n6 [label="Создать Booking и сохранить\n(repo.save — только после всех проверок)"];
+n8 [label="Вернуть созданный Booking", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+start -> n1;
+n1 -> n2;
+n2 -> d2;
+d2 -> e2 [label="нет"];
+d2 -> n3 [label="да"];
+n3 -> n4;
+n4 -> n5;
+n5 -> n7 [label="да"];
+n5 -> n5b [label="нет"];
+n5b -> n4 [label="да (следующее)", constraint=false, color="#2F5597", fontcolor="#2F5597"];
+n5b -> nb [label="нет"];
+nb -> db;
+db -> eb [label="да"];
+db -> n6 [label="нет"];
+n6 -> n8;
+n8 -> end;
+n7 -> end;
+e2 -> end;
+eb -> end;
+}
+
+subgraph cluster_b {
+label="Вариант 16, часть Б: BookingService.addBookingsByRoom()"; color="#548235"; style="rounded";
+bstart [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+b1 [label="Прочитать все бронирования\n(repo.findAll(), только чтение)"];
+b2 [label="Для каждого бронирования увеличить\nсчётчик его roomId в новой Map (merge)"];
+b3 [label="Вернуть Map<String, Integer>\n(пустой репозиторий → пустая Map)", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+bend [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+bstart -> b1 -> b2 -> b3 -> bend;
+}
+}
